@@ -1,4 +1,94 @@
 
+<a name="v3.58.0"></a>
+## [v3.58.0](https://github.com/lightrun-platform/lightrun-helm-chart/compare/v3.57.2...v3.58.0) - 2026-12-01
+
+
+
+### Versions
+
+| Service                      | Repository                               | Tag                             |
+|------------------------------|------------------------------------------|---------------------------------|
+| artifacts                    | lightruncom/artifacts                    | 1.99.0-release.2ff7103fb2       |
+| backend                      | lightruncom/server                       | 1.99.0-release.2ff7103fb2       |
+| crons                        | lightruncom/server                       | 1.99.0-release.2ff7103fb2       |
+| data_streamer                | lightruncom/data-streamer                | 4.119.0-alpine-3.24.4-r6.lr-0   |
+| frontend                     | lightruncom/webapp                       | 1.99.0-release.2ff7103fb2       |
+| keycloak                     | lightruncom/keycloak                     | 1.99.0-release.2ff7103fb2       |
+| mysql                        | mysql                                    | 8.4.10                          |
+| privacy_filter               | lightruncom/privacy-filter               | 1.99.0-release.2ff7103fb2       |
+| rabbitmq                     | lightruncom/rabbitmq                     | 4.4.1-alpine.lr-3               |
+| redis                        | lightruncom/redis                        | 7.4.12-alpine-3.24.4-r6.lr-0    |
+| router                       | lightruncom/router                       | 1.30.8-r0-alpine-3.24.4-r6.lr-0 |
+| runtime_collector            | lightruncom/runtime-collector            | 1.99.0-release.2ff7103fb2       |
+| runtime_collector_migrations | lightruncom/runtime-collector-migrations | 1.99.0-release.2ff7103fb2       |
+
+
+
+
+
+
+ 
+ 
+
+
+### Security (4 changes)
+
+- [bump chart-helper->0.3.0-alpine-3.24.4-r6.lr-0, data-streamer->4.119.0-alpine-3.24.4-r6.lr-0, rabbitmq->4.4.1-alpine.lr-3, redis->7.4.12-alpine-3.24.4-r6.lr-0, router->1.30.8-r0 (#379)](https://github.com/lightrun-platform/lightrun-helm-chart/commit/3f59f0e)
+
+
+  Co-authored-by: cascade-bot <cascade-bot@lightrun.com>
+ 
+
+- [bump chart-helper->0.3.0-alpine-3.24.4-r5.lr-0, data-streamer->4.119.0, rabbitmq->4.4.1-alpine.lr-2, redis->7.4.12-alpine-3.24.4-r5.lr-0, router->1.30.7-r0-alpine-3.24.4-r5.lr-0 (#376)](https://github.com/lightrun-platform/lightrun-helm-chart/commit/afa58f8)
+
+
+  Co-authored-by: cascade-bot <cascade-bot@lightrun.com>
+ 
+
+- [bump chart-helper->0.3.0-alpine-3.24.4-r4.lr-0, data-streamer->4.118.0-alpine-3.24.4-r4.lr-0, rabbitmq->4.4.1-alpine.lr-1, redis->7.4.12-alpine-3.24.4-r4.lr-0, router->1.30.7-r0 (#373)](https://github.com/lightrun-platform/lightrun-helm-chart/commit/7c76849)
+
+
+  Co-authored-by: cascade-bot <cascade-bot@lightrun.com>
+ 
+
+- [bump chart-helper->0.3.0-alpine-3.24.4-r2.lr-0, data-streamer->4.118.0, rabbitmq->4.4.0-alpine.lr-7, redis->7.4.12-alpine-3.24.4-r2.lr-0, router->1.30.6-r0-alpine-3.24.4-r2.lr-0 (#368)](https://github.com/lightrun-platform/lightrun-helm-chart/commit/d2d71f9)
+
+
+  Co-authored-by: cascade-bot <cascade-bot@lightrun.com>
+ 
+ 
+ 
+
+
+### Added (2 changes)
+
+- [collector-pod-discovery-service-for-direct-gRPC (#372)](https://github.com/lightrun-platform/lightrun-helm-chart/commit/ee1ad24)
+ 
+
+- [Gateway-API-support (#365)](https://github.com/lightrun-platform/lightrun-helm-chart/commit/5862164)
+
+
+  Co-authored-by: Tal Levy <tal@LTR132.local>
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+ 
+ 
+ 
+
+
+### Documentation (1 change)
+
+- [update-quickstart-docs (#378)](https://github.com/lightrun-platform/lightrun-helm-chart/commit/e13026f)
+
+
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+ 
+ 
+ 
+ 
+
+ 
+
+
 <a name="v3.57.2"></a>
 ## [v3.57.2](https://github.com/lightrun-platform/lightrun-helm-chart/compare/v3.57.1...v3.57.2) - 2026-11-22
 
