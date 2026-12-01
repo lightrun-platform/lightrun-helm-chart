@@ -1,6 +1,7 @@
 
 | Chart version | Lightrun version          |
 |---------------|---------------------------|
+| 3.58.0        | 1.99.0-release.2ff7103fb2  |
 | 3.57.2        | 1.98.1-release.8b6f70afb3  |
 | 3.57.1        | 1.98.1-release.8b6f70afb3  |
 | 3.57.0        | 1.98.0-release.16715942cd  |
