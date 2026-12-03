@@ -1002,6 +1002,9 @@ Usage: {{ include "lightrun.datadogAnnotations" (dict "serviceName" "lightrun-be
                 {
                   "openmetrics_endpoint": "http://%%host%%:%%port_http%%/management/prometheus",
                   "namespace": "lightrun",
+          {{- with .deployment.appMetrics.maxReturnedMetrics }}
+                  "max_returned_metrics": {{ . | int }},
+          {{- end }}
                   "metrics": [
           {{- range $index, $metricName := .deployment.appMetrics.includeMetrics }}
           {{- if ne $index $last }}

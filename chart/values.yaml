@@ -762,6 +762,7 @@ deployments:
     annotations: {} # deprecated in favor of podAnnotations
     appMetrics:
       exposeToDatadog: false
+      maxReturnedMetrics: 2200
       includeMetrics: []
       #example:
       ## includeMetrics: ["connected_agents_per_runtime","connected_agents_total","actions_count_active_total","companies_count_total"]
