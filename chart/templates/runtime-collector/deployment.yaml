@@ -21,7 +21,7 @@ spec:
       app: {{ include "runtime_collector.name" . }}
   template:
     metadata:
-      {{- if or .Values.deployments.runtime_collector.server.podAnnotations .Values.deployments.runtime_collector.server.appMetrics.exposeToDatadog }}
+      {{- if or .Values.deployments.runtime_collector.server.appMetrics.exposeToDatadog .Values.deployments.runtime_collector.server.podAnnotations }}
       annotations:
         {{- with .Values.deployments.runtime_collector.server.podAnnotations }}
         {{- toYaml . | nindent 8 }}
