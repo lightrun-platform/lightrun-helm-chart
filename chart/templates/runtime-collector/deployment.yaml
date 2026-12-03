@@ -21,9 +21,12 @@ spec:
       app: {{ include "runtime_collector.name" . }}
   template:
     metadata:
-      {{- with .Values.deployments.runtime_collector.server.podAnnotations }}
+      {{- if or .Values.deployments.runtime_collector.server.podAnnotations .Values.deployments.runtime_collector.server.appMetrics.exposeToDatadog }}
       annotations:
+        {{- with .Values.deployments.runtime_collector.server.podAnnotations }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
+{{- include "lightrun.datadogAnnotations" (dict "serviceName" (include "runtime_collector.name" .) "metricPrefix" "collector" "deployment" .Values.deployments.runtime_collector.server "openmetricsEndpoint" "http://%%host%%:%%port_management%%/actuator/prometheus") }}
       {{- end }}
       labels:
         app: {{ include "runtime_collector.name" . }}
