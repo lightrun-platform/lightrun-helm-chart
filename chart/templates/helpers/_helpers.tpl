@@ -1000,7 +1000,7 @@ Usage: {{ include "lightrun.datadogAnnotations" (dict "serviceName" "lightrun-be
             "openmetrics": {
               "instances": [
                 {
-                  "openmetrics_endpoint": "http://%%host%%:%%port_http%%/management/prometheus",
+                  "openmetrics_endpoint": {{ .openmetricsEndpoint | default "http://%%host%%:%%port_http%%/management/prometheus" | quote }},
                   "namespace": "lightrun",
                   "metrics": [
           {{- range $index, $metricName := .deployment.appMetrics.includeMetrics }}
