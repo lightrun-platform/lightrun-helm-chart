@@ -1416,6 +1416,9 @@ deployments:
               memory: 64Mi
       podAnnotations: {}
       podLabels: {}
+      appMetrics:
+        exposeToDatadog: false
+        includeMetrics: []
       annotations: {}
       labels: {}
       extraEnvs: []
