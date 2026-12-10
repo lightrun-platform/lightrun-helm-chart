@@ -820,6 +820,24 @@ Get encryption key for Lightrun deployment. Handles existing keys, random genera
     {{- end }}
 {{- end }}
 
+{{/*
+Get Mixpanel telemetry sanitization identity salt. Preserves existing secret value on upgrade,
+generates a random 32-byte salt on fresh install, or uses an explicit override if provided.
+*/}}
+{{- define "secrets.mixpanel-sanitization-salt" -}}
+    {{- $userSalt := ((.Values.secrets.defaults).mixpanel_sanitization_identity_salt) -}}
+    {{- if $userSalt -}}
+        {{- $userSalt -}}
+    {{- else -}}
+        {{- $secretObj := (lookup "v1" "Secret" .Release.Namespace (include "secrets.backend.name" .)) -}}
+        {{- if and $secretObj (hasKey $secretObj.data "TRACKING_MIXPANEL_SANITIZATION_IDENTITY_SALT") -}}
+            {{- index $secretObj.data "TRACKING_MIXPANEL_SANITIZATION_IDENTITY_SALT" | b64dec -}}
+        {{- else -}}
+            {{- randBytes 32 -}}
+        {{- end -}}
+    {{- end -}}
+{{- end }}
+
 {{- define "secrets.encryption-key-name" -}}
     {{- $rotateKey := .Values.secrets.keysEncryption.rotateKey }}
     {{- $defaultKey := "encryption-key-0" }}
