@@ -131,6 +131,10 @@ Select your preferred cloud provider for deployment:
 
 Review the [Monitoring and Alerting guide](docs/monitoring_and_alerting_guide.md).
 
+## Troubleshooting
+
+When you open a support ticket, Lightrun support may ask for a sysdump of your installation: a zip with the logs, Kubernetes resources and configuration of Lightrun, with secrets redacted. See [Collect a Sysdump for Lightrun Support](docs/sysdump.md).
+
 ## Known Issues and Limitations
 
 ## Release Notes
