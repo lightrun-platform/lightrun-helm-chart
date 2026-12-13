@@ -1,4 +1,52 @@
 
+<a name="v3.58.1"></a>
+## [v3.58.1](https://github.com/lightrun-platform/lightrun-helm-chart/compare/v3.58.0...v3.58.1) - 2026-12-13
+
+
+
+### Versions
+
+| Service                      | Repository                               | Tag                             |
+|------------------------------|------------------------------------------|---------------------------------|
+| artifacts                    | lightruncom/artifacts                    | 1.99.3-release.f091a8a238       |
+| backend                      | lightruncom/server                       | 1.99.3-release.f091a8a238       |
+| crons                        | lightruncom/server                       | 1.99.3-release.f091a8a238       |
+| data_streamer                | lightruncom/data-streamer                | 4.122.0-alpine-3.25.0-r1.lr-0   |
+| frontend                     | lightruncom/webapp                       | 1.99.3-release.f091a8a238       |
+| keycloak                     | lightruncom/keycloak                     | 1.99.3-release.f091a8a238       |
+| mysql                        | mysql                                    | 8.4.10                          |
+| privacy_filter               | lightruncom/privacy-filter               | 1.99.3-release.f091a8a238       |
+| rabbitmq                     | lightruncom/rabbitmq                     | 4.4.1-alpine.lr-7               |
+| redis                        | lightruncom/redis                        | 7.4.12-alpine-3.25.0-r1.lr-0    |
+| router                       | lightruncom/router                       | 1.30.8-r4-alpine-3.25.0-r1.lr-0 |
+| runtime_collector            | lightruncom/runtime-collector            | 1.99.3-release.f091a8a238       |
+| runtime_collector_migrations | lightruncom/runtime-collector-migrations | 1.99.3-release.f091a8a238       |
+ 
+ 
+
+
+### Security (1 change)
+
+- [bump chart-helper->0.3.0-alpine-3.25.0-r1.lr-0, data-streamer->4.122.0, rabbitmq->4.4.1-alpine.lr-7, redis->7.4.12-alpine-3.25.0-r1.lr-0, router->1.30.8-r4-alpine-3.25.0-r1.lr-0 (#391)](https://github.com/lightrun-platform/lightrun-helm-chart/commit/b19fa95)
+
+
+  Co-authored-by: cascade-bot <cascade-bot@lightrun.com>
+ 
+ 
+ 
+
+
+### Added (1 change)
+
+- [runtime-collector-datadog-metrics (3.58) (#387)](https://github.com/lightrun-platform/lightrun-helm-chart/commit/90ab315)
+ 
+ 
+ 
+ 
+
+ 
+
+
 <a name="v3.58.0"></a>
 ## [v3.58.0](https://github.com/lightrun-platform/lightrun-helm-chart/compare/v3.57.2...v3.58.0) - 2026-12-01
 
