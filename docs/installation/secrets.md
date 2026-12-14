@@ -130,9 +130,11 @@ Some secrets are used for integrating with external services.
 
     datadog_api_key: ""  # (Optional) API key for Datadog integration
     mixpanel_token: ""   # (Optional) Token for Mixpanel analytics
+    mixpanel_sanitization_identity_salt: ""  # (Optional) Salt for Mixpanel telemetry sanitization identity hashing (maps to TRACKING_MIXPANEL_SANITIZATION_IDENTITY_SALT)
 
 ```
 > **Optional fields**: If left empty, these values **will not** be included in the Kubernetes secret.
+> **Note**: `TRACKING_MIXPANEL_SANITIZATION_IDENTITY_SALT` (`secrets.defaults.mixpanel_sanitization_identity_salt`) is required only when Mixpanel telemetry sanitization is enabled. Generate with `openssl rand -base64 32` and keep it stable per environment.
 
 ### **Container Image Registry Credentials**
 
