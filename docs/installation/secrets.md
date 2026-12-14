@@ -47,7 +47,6 @@ When managing secrets externally, ensure the following fields are present in eac
 | `SPRING_RABBITMQ_USERNAME` | RabbitMQ username | `secrets.mq.user` |
 | `SPRING_RABBITMQ_PASSWORD` | RabbitMQ password | `secrets.mq.password` |
 | `encryption-key-0` | Backend encryption key (default) | `secrets.keysEncryption.userEncryptionKey` |
-| `TRACKING_MIXPANEL_SANITIZATION_IDENTITY_SALT` | Salt for Mixpanel telemetry sanitization identity hashing (generate with `openssl rand -base64 32`, keep stable per environment) | `secrets.defaults.mixpanel_sanitization_identity_salt` |
 
 #### **Keycloak secret** (`{{ .Release.name }}-keycloak`)
 
@@ -131,10 +130,11 @@ Some secrets are used for integrating with external services.
 
     datadog_api_key: ""  # (Optional) API key for Datadog integration
     mixpanel_token: ""   # (Optional) Token for Mixpanel analytics
-    mixpanel_sanitization_identity_salt: ""  # Salt for Mixpanel telemetry sanitization identity hashing (generate with `openssl rand -base64 32`, keep stable per env)
+    mixpanel_sanitization_identity_salt: ""  # (Optional) Salt for Mixpanel telemetry sanitization identity hashing (maps to TRACKING_MIXPANEL_SANITIZATION_IDENTITY_SALT)
 
 ```
 > **Optional fields**: If left empty, these values **will not** be included in the Kubernetes secret.
+> **Note**: `TRACKING_MIXPANEL_SANITIZATION_IDENTITY_SALT` (`secrets.defaults.mixpanel_sanitization_identity_salt`) is required only when Mixpanel telemetry sanitization is enabled. Generate with `openssl rand -base64 32` and keep it stable per environment.
 
 ### **Container Image Registry Credentials**
 
