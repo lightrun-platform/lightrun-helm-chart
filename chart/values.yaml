@@ -656,6 +656,7 @@ secrets:
       client_secret: "" # Optional | If empty, will not be used
     datadog_api_key: "" # Optional | If empty, will not be used
     mixpanel_token: "" # Optional | If empty, will not be used
+    mixpanel_sanitization_identity_salt: "" # Salt for Mixpanel telemetry sanitization identity hashing (generate with `openssl rand -base64 32`; keep stable per environment)
     lightrun_initial_sys_api_key: "" # Optional | If empty, will not be used
     open_ai_admin_api_key: "" # Optional | If empty, will not be used | OpenAI Admin API key for administrative operations (Not applicable for on premise deployments)
     dockerhub_config:
