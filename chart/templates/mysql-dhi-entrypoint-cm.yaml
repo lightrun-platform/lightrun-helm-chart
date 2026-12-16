@@ -1,0 +1,98 @@
+{{ if and .Values.general.db_local (eq (include "mysql.dhiEnabled" .) "true") }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "mysql.dhiEntrypointConfigMap" . }}
+  labels:
+    app: {{ include "mysql.name" . }}
+data:
+  dhi-mysql-entrypoint.sh: |
+    #!/bin/bash
+    # Docker Hardened Images ignore mysqld arguments passed after the entrypoint
+    # and do not create MYSQL_USER or MYSQL_DATABASE. This script starts mysqld
+    # directly so the chart's server settings are applied at initialization.
+    set -euo pipefail
+
+    datadir="${MYSQLDATA:-/var/lib/mysql}"
+    socket="/run/mysqld/mysqld.sock"
+
+    sql_escape() {
+      local value="$1"
+      value="${value//\\/\\\\}"
+      value="${value//\'/\'\'}"
+      printf '%s' "$value"
+    }
+
+    ident_escape() {
+      local value="$1"
+      value="${value//\`/\`\`}"
+      printf '%s' "$value"
+    }
+
+    server_args=(
+      --datadir="${datadir}"
+      --socket="${socket}"
+      --port="${MYSQL_TCP_PORT:-3306}"
+{{ range splitList "\n" (include "mysql.serverArgLines" . | trim) }}
+      {{ . }}
+{{ end }}
+    )
+
+    if [ ! -d "${datadir}/mysql" ]; then
+      if [ -z "${MYSQL_ROOT_PASSWORD:-}" ]; then
+        echo "MYSQL_ROOT_PASSWORD is not set. Exiting..."
+        exit 1
+      fi
+      if [ -z "${MYSQL_DATABASE:-}" ] || [ -z "${MYSQL_USER:-}" ] || [ -z "${MYSQL_PASSWORD:-}" ]; then
+        echo "MYSQL_DATABASE, MYSQL_USER, and MYSQL_PASSWORD must be set. Exiting..."
+        exit 1
+      fi
+
+      echo "Initializing database..."
+      mysqld --initialize-insecure "${server_args[@]}"
+
+      echo "Starting database for initialization"
+      mysqld --daemonize --skip-networking "${server_args[@]}"
+      for _ in $(seq 1 60); do
+        if mysqladmin --protocol=socket --socket="${socket}" ping --silent; then
+          break
+        fi
+        sleep 1
+      done
+      if ! mysqladmin --protocol=socket --socket="${socket}" ping --silent; then
+        echo "Timed out waiting for MySQL to start for initialization"
+        exit 1
+      fi
+
+      root_password="$(sql_escape "${MYSQL_ROOT_PASSWORD}")"
+      db_name="$(ident_escape "${MYSQL_DATABASE}")"
+      db_user="$(ident_escape "${MYSQL_USER}")"
+      db_password="$(sql_escape "${MYSQL_PASSWORD}")"
+      init_sql="${datadir}/.lightrun-init.sql"
+      rm -f "${init_sql}"
+      {
+        printf '%s\n' "SET autocommit = 1;"
+        printf '%s\n' "ALTER USER 'root'@'localhost' IDENTIFIED BY '${root_password}';"
+        printf '%s\n' "CREATE USER IF NOT EXISTS 'root'@'%' IDENTIFIED BY '${root_password}';"
+        printf '%s\n' "GRANT ALL ON *.* TO 'root'@'localhost' WITH GRANT OPTION;"
+        printf '%s\n' "GRANT ALL ON *.* TO 'root'@'%' WITH GRANT OPTION;"
+        printf '%s\n' "CREATE DATABASE IF NOT EXISTS \`${db_name}\`;"
+        printf '%s\n' "CREATE USER IF NOT EXISTS '${db_user}'@'%' IDENTIFIED BY '${db_password}';"
+        printf '%s\n' "GRANT ALL ON \`${db_name}\`.* TO '${db_user}'@'%';"
+        printf '%s\n' "FLUSH PRIVILEGES;"
+      } > "${init_sql}"
+
+      echo "Configuring root user, database, and application user..."
+      if ! mysql --protocol=socket --socket="${socket}" -uroot < "${init_sql}"; then
+        rm -f "${init_sql}"
+        exit 1
+      fi
+      rm -f "${init_sql}"
+
+      echo "Stopping database after initialization"
+      MYSQL_PWD="${MYSQL_ROOT_PASSWORD}" mysqladmin --protocol=socket --socket="${socket}" shutdown -uroot
+    fi
+
+    echo "Starting database...."
+    exec mysqld "${server_args[@]}"
+{{ end }}
