@@ -1106,6 +1106,19 @@ deployments:
       repository: mysql
       tag: 8.4.10
       pullPolicy: IfNotPresent
+    # MySQL version used to choose server flags such as --mysql-native-password and --skip-ssl.
+    # When empty, the leading major.minor.patch is taken from image.tag, so a tag such as
+    # 8.4.11-debian13-fips is treated as 8.4.11. Set this when the tag does not start with
+    # a numeric version.
+    version: ""
+    dhi:
+      # Start MySQL with the chart startup script required by Docker Hardened Images
+      # (dhi.io/mysql). The official mysql image is unchanged when this is false.
+      # DHI runs as uid 65532 and owns /var/lib/mysql and /run/mysqld. While enabled,
+      # the default runAsUser and fsGroup of 1000000 are replaced with 65532 unless
+      # you set a different value. An explicit containerSecurityContext.runAsUser or
+      # a podSecurityContext.fsGroup other than 1000000 is kept.
+      enabled: false
     resources:
       cpu: 2000m
       memory: 8Gi

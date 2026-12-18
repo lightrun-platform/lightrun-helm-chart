@@ -69,7 +69,8 @@ spec:
 {{- if .Values.general.statefulset.enabled }}
       terminationGracePeriodSeconds: 10
 {{- end }}
-      securityContext: {{- include "mysql.podBaseSecurityContext" . | indent 8 }}
+      securityContext:
+        {{- include "mysql.podBaseSecurityContext" . | nindent 8 }}
       serviceAccountName: {{ template "mysql.serviceAccountName" . }}
       {{- if .Values.secrets.defaults.dockerhub_config }}
       imagePullSecrets:
@@ -112,22 +113,16 @@ spec:
               memory: {{ .Values.deployments.mysql.resources.memory }}
             limits:
               cpu: {{ .Values.deployments.mysql.resources.cpu }}
-              memory: {{ .Values.deployments.mysql.resources.memory }}        
-          args: [
-            "--lower_case_table_names=1",
-            "--skip-log-bin",
-            {{- if semverCompare ">=8.4.0" .Values.deployments.mysql.image.tag }}
-            "--mysql-native-password=ON",
+              memory: {{ .Values.deployments.mysql.resources.memory }}
+          {{- if eq (include "mysql.dhiEnabled" .) "true" }}
+          command: ["bash", "/lightrun/dhi-mysql-entrypoint.sh"]
+          args: []
+          {{- else }}
+          args:
+            {{- range splitList "\n" (include "mysql.serverArgLines" . | trim) }}
+            - {{ . | quote }}
             {{- end }}
-            {{- if .Values.general.db_require_secure_transport }}
-            "--require-secure-transport=ON",
-            {{- else if semverCompare "<8.4.0" .Values.deployments.mysql.image.tag }}
-            "--skip-ssl",
-            {{- end }}
-            "--character_set_server=utf8mb4",
-            "--explicit_defaults_for_timestamp",
-            "--max_connections=1000"
-                ]
+          {{- end }}
           env:
             - name: MYSQL_USER
               valueFrom:
@@ -153,6 +148,12 @@ spec:
           volumeMounts:
           - name: {{ include "mysql.pvc.name" . }}
             mountPath: /var/lib/mysql
+          {{- if eq (include "mysql.dhiEnabled" .) "true" }}
+          - name: mysql-dhi-entrypoint
+            mountPath: /lightrun/dhi-mysql-entrypoint.sh
+            subPath: dhi-mysql-entrypoint.sh
+            readOnly: true
+          {{- end }}
       {{- if .Values.general.tolerations }}
       tolerations:
         {{ toYaml .Values.general.tolerations | nindent 8 }}
@@ -166,6 +167,13 @@ spec:
         {{ toYaml .Values.deployments.mysql.affinity | nindent 8 }}
       {{- end }}
 {{- if .Values.general.statefulset.enabled }}
+      {{- if eq (include "mysql.dhiEnabled" .) "true" }}
+      volumes:
+        - name: mysql-dhi-entrypoint
+          configMap:
+            name: {{ include "mysql.dhiEntrypointConfigMap" . }}
+            defaultMode: 0555
+      {{- end }}
   volumeClaimTemplates:
   - metadata:
       name: {{ include "mysql.pvc.name" . }}
@@ -180,6 +188,12 @@ spec:
         - name: {{ include "mysql.pvc.name" . }}
           emptyDir:
             sizeLimit: {{ .Values.deployments.mysql.emptyDir.sizeLimit }}
+        {{- if eq (include "mysql.dhiEnabled" .) "true" }}
+        - name: mysql-dhi-entrypoint
+          configMap:
+            name: {{ include "mysql.dhiEntrypointConfigMap" . }}
+            defaultMode: 0555
+        {{- end }}
 {{- end }}
 
 {{ end }}
