@@ -1,5 +1,5 @@
 apiVersion: v2
 name: lightrun-helm-chart
 description: Unlock real-time code-level observability with Lightrun
-version: 3.58.2
-appVersion: 1.99.3-release.f091a8a238
+version: 3.58.3
+appVersion: 1.99.4-release.caec709669
