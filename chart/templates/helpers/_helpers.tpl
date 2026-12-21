@@ -323,16 +323,42 @@ false
 {{- end -}}
 
 {{/*
+Image repository used by the MySQL pod and the Keycloak wait-for-mysql container.
+When DHI is enabled, deployments.mysql.dhi.image.repository is used.
+*/}}
+{{- define "mysql.imageRepository" -}}
+{{- if eq (include "mysql.dhiEnabled" .) "true" -}}
+{{- $dhiImage := ((.Values.deployments.mysql.dhi | default dict).image | default dict) -}}
+{{- $dhiImage.repository | default "dhi.io/mysql" -}}
+{{- else -}}
+{{- .Values.deployments.mysql.image.repository -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Image tag used by the MySQL pod and the Keycloak wait-for-mysql container.
+When DHI is enabled, deployments.mysql.dhi.image.tag is used.
+*/}}
+{{- define "mysql.imageTag" -}}
+{{- if eq (include "mysql.dhiEnabled" .) "true" -}}
+{{- $dhiImage := ((.Values.deployments.mysql.dhi | default dict).image | default dict) -}}
+{{- $dhiImage.tag | default "8.4" -}}
+{{- else -}}
+{{- .Values.deployments.mysql.image.tag -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 MySQL version used to choose server flags.
 deployments.mysql.version wins. Otherwise the leading major.minor.patch is taken
-from image.tag, so 8.4.11-debian13-fips is treated as 8.4.11. Tags without that
-prefix, such as 8.4, are compared as written.
+from the effective image tag, so 8.4.11-debian13-fips is treated as 8.4.11. Tags
+without that prefix, such as 8.4, are compared as written.
 */}}
 {{- define "mysql.version" -}}
 {{- if .Values.deployments.mysql.version -}}
 {{- .Values.deployments.mysql.version -}}
 {{- else -}}
-{{- $tag := .Values.deployments.mysql.image.tag | toString -}}
+{{- $tag := include "mysql.imageTag" . | toString -}}
 {{- $extracted := regexFind "^v?[0-9]+[.][0-9]+[.][0-9]+" $tag -}}
 {{- if $extracted -}}
 {{- trimPrefix "v" $extracted -}}

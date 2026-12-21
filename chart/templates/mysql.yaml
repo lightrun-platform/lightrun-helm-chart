@@ -83,7 +83,7 @@ spec:
       containers:
         - name: {{ include "mysql.name" . }}
           securityContext: {{- include "mysql.containerSecurityContext" . | indent 12 }}
-          image: "{{ .Values.deployments.mysql.image.repository }}:{{ .Values.deployments.mysql.image.tag }}"
+          image: "{{ include "mysql.imageRepository" . }}:{{ include "mysql.imageTag" . }}"
           imagePullPolicy: {{ .Values.deployments.mysql.image.pullPolicy }}
           livenessProbe:
             initialDelaySeconds: {{ .Values.deployments.mysql.livenessProbe.initialDelaySeconds }}
