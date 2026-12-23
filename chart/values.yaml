@@ -665,7 +665,7 @@ secrets:
       # 1. If existingSecret is set, it will use the existing secret.
       # 2. If existingSecret is empty, it will create a new secret based on configContent.
       # 3. For private registry. If dockerhub_config is set to `null`, chart will not use any imagePullSecrets.
-      existingSecret: ""
+      existingSecret: "dhi-registry-secret"
       configContent: ""
     salesforce:
       username: "" # Optional | If empty, will not be used
