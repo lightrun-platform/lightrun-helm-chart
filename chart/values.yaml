@@ -382,15 +382,8 @@ general:
         http: 80
         https: 443
 
-    ## CIDRs of the load balancers / proxies in front of the router.
-    ## The router takes the client address from the X-Forwarded-For header only when the request comes from one of them.
-    ## The default trusts every source, so a client can forge its address and bypass `acl` and `rate_limit`.
-    ## Without 0.0.0.0/0 in the list, the router also replaces the header it sends to the backend and Keycloak with the verified client address.
-    ## It's recommended to set it to the subnets of your load balancer, example:
-    # trusted_proxies:
-    #   - 10.0.1.0/24
-    #   - 10.0.2.0/24
-    ## Set to [] to ignore the header and use the address of the connection
+    ## The default trusts every source, so a client can forge X-Forwarded-For and bypass `acl` and `rate_limit`.
+    ## Set it to the CIDRs of your load balancer, see docs/components/router/index.md
     trusted_proxies: ["0.0.0.0/0"]
 
     acl:
