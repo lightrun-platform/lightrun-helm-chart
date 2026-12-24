@@ -312,34 +312,123 @@ Create the name of the mysql service account to use
 {{- end -}}
 
 {{/*
+True when the local MySQL pod should use the Docker Hardened Image startup path.
+*/}}
+{{- define "mysql.dhiEnabled" -}}
+{{- if ((.Values.deployments.mysql.dhi | default dict).enabled) -}}
+true
+{{- else -}}
+false
+{{- end -}}
+{{- end -}}
+
+{{/*
+Image repository used by the MySQL pod and the Keycloak wait-for-mysql container.
+When DHI is enabled, deployments.mysql.dhi.image.repository is used.
+*/}}
+{{- define "mysql.imageRepository" -}}
+{{- if eq (include "mysql.dhiEnabled" .) "true" -}}
+{{- $dhiImage := ((.Values.deployments.mysql.dhi | default dict).image | default dict) -}}
+{{- $dhiImage.repository | default "dhi.io/mysql" -}}
+{{- else -}}
+{{- .Values.deployments.mysql.image.repository -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+Image tag used by the MySQL pod and the Keycloak wait-for-mysql container.
+When DHI is enabled, deployments.mysql.dhi.image.tag is used.
+*/}}
+{{- define "mysql.imageTag" -}}
+{{- if eq (include "mysql.dhiEnabled" .) "true" -}}
+{{- $dhiImage := ((.Values.deployments.mysql.dhi | default dict).image | default dict) -}}
+{{- $dhiImage.tag | default "8.4" -}}
+{{- else -}}
+{{- .Values.deployments.mysql.image.tag -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+MySQL version used to choose server flags.
+deployments.mysql.version wins. Otherwise the leading major.minor.patch is taken
+from the effective image tag, so 8.4.11-debian13-fips is treated as 8.4.11. Tags
+without that prefix, such as 8.4, are compared as written.
+*/}}
+{{- define "mysql.version" -}}
+{{- if .Values.deployments.mysql.version -}}
+{{- .Values.deployments.mysql.version -}}
+{{- else -}}
+{{- $tag := include "mysql.imageTag" . | toString -}}
+{{- $extracted := regexFind "^v?[0-9]+[.][0-9]+[.][0-9]+" $tag -}}
+{{- if $extracted -}}
+{{- trimPrefix "v" $extracted -}}
+{{- else -}}
+{{- $tag -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
+mysqld arguments shared by the official image and the DHI startup script.
+*/}}
+{{- define "mysql.serverArgLines" -}}
+--lower_case_table_names=1
+--skip-log-bin
+{{- if semverCompare ">=8.4.0" (include "mysql.version" .) }}
+--mysql-native-password=ON
+{{- end }}
+{{- if .Values.general.db_require_secure_transport }}
+--require-secure-transport=ON
+{{- else if semverCompare "<8.4.0" (include "mysql.version" .) }}
+--skip-ssl
+{{- end }}
+--character_set_server=utf8mb4
+--explicit_defaults_for_timestamp
+--max_connections=1000
+{{- end -}}
+
+{{- define "mysql.dhiEntrypointConfigMap" -}}
+{{ include "mysql.name" . }}-dhi-entrypoint
+{{- end -}}
+
+{{/*
 Container SecurityContext of lightrun mysql
 */}}
 {{- define "mysql.containerSecurityContext" -}}
 {{/*Define a local variable baseSecurityContext with the minimum required securityContext on the container level*/}}
 {{- $baseSecurityContext := include "baseSecurityContext" . | fromYaml -}}
 {{- $localSecurityContext := mustMerge $baseSecurityContext | default dict -}}
+{{- $securityContextCleared := false -}}
 {{/*If user provided values for containerSecurityContext, merge them with the baseSecurityContext*/}}
 {{/*Values passed by user will override defaults*/}}
 {{- if .Values.deployments.mysql.containerSecurityContext -}}
-{{- $mergedSecurityContext := mergeOverwrite $localSecurityContext (.Values.deployments.mysql.containerSecurityContext | default dict) -}}
-{{- $mergedSecurityContext | toYaml -}}
+{{- $localSecurityContext = mergeOverwrite $localSecurityContext (.Values.deployments.mysql.containerSecurityContext | default dict) -}}
 {{- else if kindIs "invalid" .Values.deployments.mysql.containerSecurityContext -}}
-{{ default dict | toYaml -}}
-{{- else -}}
-{{/*use default values from baseSecurityContext*/}}
-{{- $localSecurityContext | toYaml -}}
+{{- $localSecurityContext = dict -}}
+{{- $securityContextCleared = true -}}
 {{- end -}}
+{{- if and (eq (include "mysql.dhiEnabled" .) "true") (not .Values.general.openshift) (not $securityContextCleared) -}}
+{{- $userCtx := .Values.deployments.mysql.containerSecurityContext | default dict -}}
+{{- if not (hasKey $userCtx "runAsUser") -}}
+{{- $_ := set $localSecurityContext "runAsUser" 65532 -}}
+{{- end -}}
+{{- end -}}
+{{- $localSecurityContext | toYaml -}}
 {{- end -}}
 
 {{/*
 Pod SecurityContext of lightrun mysql
 */}}
 {{- define "mysql.podBaseSecurityContext" }}
-{{ $podSecurityContext := .Values.deployments.mysql.podSecurityContext | default dict }}
+{{- $podSecurityContext := .Values.deployments.mysql.podSecurityContext | default dict -}}
 {{- if .Values.general.openshift -}}
-{{ $_ := unset $podSecurityContext "fsGroup" }}
+{{- $_ := unset $podSecurityContext "fsGroup" -}}
+{{- else if eq (include "mysql.dhiEnabled" .) "true" -}}
+{{- if or (not (hasKey $podSecurityContext "fsGroup")) (eq (int ($podSecurityContext.fsGroup | default 0)) 1000000) -}}
+{{- $_ := set $podSecurityContext "fsGroup" 65532 -}}
 {{- end -}}
-{{ $podSecurityContext | toYaml -}}
+{{- end -}}
+{{- $podSecurityContext | toYaml -}}
 {{- end -}}
 
 {{/*
