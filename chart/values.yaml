@@ -1123,7 +1123,7 @@ deployments:
       enabled: true
       image:
         repository: dhi.io/mysql
-        tag: "8.4"
+        tag: "8.4-debian-fips"
     resources:
       cpu: 2000m
       memory: 8Gi
