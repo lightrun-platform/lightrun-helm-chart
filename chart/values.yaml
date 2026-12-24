@@ -1120,7 +1120,7 @@ deployments:
       # the default runAsUser and fsGroup of 1000000 are replaced with 65532 unless
       # you set a different value. An explicit containerSecurityContext.runAsUser or
       # a podSecurityContext.fsGroup other than 1000000 is kept.
-      enabled: true
+      enabled: false
       image:
         repository: dhi.io/mysql
         tag: "8.4-debian-fips"
