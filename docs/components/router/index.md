@@ -68,6 +68,7 @@ general:
 - Update the list when the load balancer gets new subnets.
 - Keep the list as narrow as possible. A client whose own address is in one of the ranges can still forge the header.
 - An empty list (`[]`) makes the router ignore the header and use the address of the connection.
+- When the list doesn't include `0.0.0.0/0`, the router replaces the `X-Forwarded-For` header it sends to the backend and Keycloak with the verified client address, so they receive one address instead of the whole proxy chain.
 
 ## Rate Limiting
 

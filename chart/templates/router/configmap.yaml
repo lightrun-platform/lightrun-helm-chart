@@ -151,7 +151,7 @@ data:
 
         ### Headers
         proxy_set_header Host              $host;
-        proxy_set_header X-Forwarded-For   $xff;
+        proxy_set_header X-Forwarded-For   {{ if has "0.0.0.0/0" .Values.general.router.trusted_proxies }}$xff{{ else }}$remote_addr{{ end }};
         proxy_set_header X-Forwarded-Proto $xf_proto;
         proxy_set_header X-Request-ID      $req_id;
         
@@ -305,6 +305,10 @@ data:
           # WebSocket support
           proxy_set_header Upgrade      $http_upgrade;
           proxy_set_header Connection   "upgrade";
+        {{- if not (has "0.0.0.0/0" .Values.general.router.trusted_proxies) }}
+          # Server level proxy_set_header directives are not inherited here
+          proxy_set_header X-Forwarded-For $remote_addr;
+        {{- end }}
           proxy_pass {{ include "http.scheme" . }}://{{ include "lightrun-be.name" . }};
         }
 
