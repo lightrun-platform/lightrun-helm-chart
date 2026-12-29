@@ -350,16 +350,17 @@ When DHI is enabled, deployments.mysql.dhi.image.tag is used.
 
 {{/*
 MySQL version used to choose server flags.
-deployments.mysql.version wins. Otherwise the leading major.minor.patch is taken
-from the effective image tag, so 8.4.11-debian13-fips is treated as 8.4.11. Tags
-without that prefix, such as 8.4, are compared as written.
+deployments.mysql.version wins. Otherwise the leading major.minor with an
+optional patch is taken from the effective image tag, so 8.4.11-debian13-fips
+is treated as 8.4.11 and 8.4-debian-fips is treated as 8.4. Tags without that
+prefix are compared as written.
 */}}
 {{- define "mysql.version" -}}
 {{- if .Values.deployments.mysql.version -}}
 {{- .Values.deployments.mysql.version -}}
 {{- else -}}
 {{- $tag := include "mysql.imageTag" . | toString -}}
-{{- $extracted := regexFind "^v?[0-9]+[.][0-9]+[.][0-9]+" $tag -}}
+{{- $extracted := regexFind "^v?[0-9]+[.][0-9]+([.][0-9]+)?" $tag -}}
 {{- if $extracted -}}
 {{- trimPrefix "v" $extracted -}}
 {{- else -}}

@@ -15,6 +15,7 @@ data:
 
     datadir="${MYSQLDATA:-/var/lib/mysql}"
     socket="/run/mysqld/mysqld.sock"
+    marker="${datadir}/.lightrun-initialized"
 
     sql_escape() {
       local value="$1"
@@ -29,6 +30,59 @@ data:
       printf '%s' "$value"
     }
 
+    wait_for_mysql() {
+      local _
+      for _ in $(seq 1 60); do
+        if mysqladmin --protocol=socket --socket="${socket}" ping --silent; then
+          return 0
+        fi
+        sleep 1
+      done
+      echo "Timed out waiting for MySQL to start for initialization"
+      return 1
+    }
+
+    detect_root_auth() {
+      if mysql --protocol=socket --socket="${socket}" -uroot -e 'SELECT 1' >/dev/null 2>&1; then
+        root_auth="none"
+      elif MYSQL_PWD="${MYSQL_ROOT_PASSWORD}" mysql --protocol=socket --socket="${socket}" -uroot -e 'SELECT 1' >/dev/null 2>&1; then
+        root_auth="password"
+      else
+        echo "Unable to connect as root during initialization"
+        exit 1
+      fi
+    }
+
+    mysql_root() {
+      if [ "${root_auth}" = "password" ]; then
+        MYSQL_PWD="${MYSQL_ROOT_PASSWORD}" mysql --protocol=socket --socket="${socket}" -uroot "$@"
+      else
+        mysql --protocol=socket --socket="${socket}" -uroot "$@"
+      fi
+    }
+
+    apply_init_sql() {
+      local root_password db_name db_user db_password
+      root_password="$(sql_escape "${MYSQL_ROOT_PASSWORD}")"
+      db_name="$(ident_escape "${MYSQL_DATABASE}")"
+      db_user="$(ident_escape "${MYSQL_USER}")"
+      db_password="$(sql_escape "${MYSQL_PASSWORD}")"
+
+      mysql_root <<EOF
+    SET autocommit = 1;
+    ALTER USER 'root'@'localhost' IDENTIFIED BY '${root_password}';
+    CREATE USER IF NOT EXISTS 'root'@'%' IDENTIFIED BY '${root_password}';
+    ALTER USER 'root'@'%' IDENTIFIED BY '${root_password}';
+    GRANT ALL ON *.* TO 'root'@'localhost' WITH GRANT OPTION;
+    GRANT ALL ON *.* TO 'root'@'%' WITH GRANT OPTION;
+    CREATE DATABASE IF NOT EXISTS \`${db_name}\`;
+    CREATE USER IF NOT EXISTS '${db_user}'@'%' IDENTIFIED BY '${db_password}';
+    ALTER USER '${db_user}'@'%' IDENTIFIED BY '${db_password}';
+    GRANT ALL ON \`${db_name}\`.* TO '${db_user}'@'%';
+    FLUSH PRIVILEGES;
+    EOF
+    }
+
     server_args=(
       --datadir="${datadir}"
       --socket="${socket}"
@@ -38,7 +92,9 @@ data:
 {{ end }}
     )
 
-    if [ ! -d "${datadir}/mysql" ]; then
+    mkdir -p "$(dirname "${socket}")"
+
+    if [ ! -f "${marker}" ]; then
       if [ -z "${MYSQL_ROOT_PASSWORD:-}" ]; then
         echo "MYSQL_ROOT_PASSWORD is not set. Exiting..."
         exit 1
@@ -48,49 +104,25 @@ data:
         exit 1
       fi
 
-      echo "Initializing database..."
-      mysqld --initialize-insecure "${server_args[@]}"
+      if [ ! -d "${datadir}/mysql" ]; then
+        echo "Initializing database..."
+        mysqld --initialize-insecure "${server_args[@]}"
+      else
+        echo "Resuming incomplete database initialization..."
+      fi
 
       echo "Starting database for initialization"
       mysqld --daemonize --skip-networking "${server_args[@]}"
-      for _ in $(seq 1 60); do
-        if mysqladmin --protocol=socket --socket="${socket}" ping --silent; then
-          break
-        fi
-        sleep 1
-      done
-      if ! mysqladmin --protocol=socket --socket="${socket}" ping --silent; then
-        echo "Timed out waiting for MySQL to start for initialization"
-        exit 1
-      fi
-
-      root_password="$(sql_escape "${MYSQL_ROOT_PASSWORD}")"
-      db_name="$(ident_escape "${MYSQL_DATABASE}")"
-      db_user="$(ident_escape "${MYSQL_USER}")"
-      db_password="$(sql_escape "${MYSQL_PASSWORD}")"
-      init_sql="${datadir}/.lightrun-init.sql"
-      rm -f "${init_sql}"
-      {
-        printf '%s\n' "SET autocommit = 1;"
-        printf '%s\n' "ALTER USER 'root'@'localhost' IDENTIFIED BY '${root_password}';"
-        printf '%s\n' "CREATE USER IF NOT EXISTS 'root'@'%' IDENTIFIED BY '${root_password}';"
-        printf '%s\n' "GRANT ALL ON *.* TO 'root'@'localhost' WITH GRANT OPTION;"
-        printf '%s\n' "GRANT ALL ON *.* TO 'root'@'%' WITH GRANT OPTION;"
-        printf '%s\n' "CREATE DATABASE IF NOT EXISTS \`${db_name}\`;"
-        printf '%s\n' "CREATE USER IF NOT EXISTS '${db_user}'@'%' IDENTIFIED BY '${db_password}';"
-        printf '%s\n' "GRANT ALL ON \`${db_name}\`.* TO '${db_user}'@'%';"
-        printf '%s\n' "FLUSH PRIVILEGES;"
-      } > "${init_sql}"
+      wait_for_mysql
 
       echo "Configuring root user, database, and application user..."
-      if ! mysql --protocol=socket --socket="${socket}" -uroot < "${init_sql}"; then
-        rm -f "${init_sql}"
-        exit 1
-      fi
-      rm -f "${init_sql}"
+      detect_root_auth
+      apply_init_sql
 
       echo "Stopping database after initialization"
       MYSQL_PWD="${MYSQL_ROOT_PASSWORD}" mysqladmin --protocol=socket --socket="${socket}" shutdown -uroot
+
+      touch "${marker}"
     fi
 
     echo "Starting database...."

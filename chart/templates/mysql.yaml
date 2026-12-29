@@ -55,9 +55,14 @@ spec:
 {{- end }}
   template:
     metadata:
-      {{- with .Values.deployments.mysql.annotations }}
+      {{- if or .Values.deployments.mysql.annotations (eq (include "mysql.dhiEnabled" .) "true") }}
       annotations:
+        {{- if eq (include "mysql.dhiEnabled" .) "true" }}
+        checksum/dhi-entrypoint: {{ include (print $.Template.BasePath "/mysql-dhi-entrypoint-cm.yaml") . | sha256sum }}
+        {{- end }}
+        {{- with .Values.deployments.mysql.annotations }}
         {{ toYaml . | nindent 8 }}
+        {{- end }}
       {{- end }}
 
       labels:
@@ -153,6 +158,8 @@ spec:
             mountPath: /lightrun/dhi-mysql-entrypoint.sh
             subPath: dhi-mysql-entrypoint.sh
             readOnly: true
+          - name: mysql-run
+            mountPath: /run/mysqld
           {{- end }}
       {{- if .Values.general.tolerations }}
       tolerations:
@@ -173,6 +180,8 @@ spec:
           configMap:
             name: {{ include "mysql.dhiEntrypointConfigMap" . }}
             defaultMode: 0555
+        - name: mysql-run
+          emptyDir: {}
       {{- end }}
   volumeClaimTemplates:
   - metadata:
@@ -193,6 +202,8 @@ spec:
           configMap:
             name: {{ include "mysql.dhiEntrypointConfigMap" . }}
             defaultMode: 0555
+        - name: mysql-run
+          emptyDir: {}
         {{- end }}
 {{- end }}
 
