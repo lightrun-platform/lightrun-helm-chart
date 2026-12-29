@@ -382,6 +382,9 @@ general:
         http: 80
         https: 443
 
+    ## Set it to the CIDRs of your load balancer, see docs/components/router/index.md
+    trusted_proxies: ["0.0.0.0/0"]
+
     acl:
       # IP access list configuration
       # Expect list of CIDRs. For single ip, use /32
