@@ -106,7 +106,22 @@ data:
 
       if [ ! -d "${datadir}/mysql" ]; then
         echo "Initializing database..."
-        mysqld --initialize-insecure "${server_args[@]}"
+        init_dir="${datadir}/.lightrun-init-tmp"
+        rm -rf "${init_dir}"
+        mkdir -p "${init_dir}"
+        # The last --datadir on the command line wins.
+        mysqld --initialize-insecure "${server_args[@]}" --datadir="${init_dir}"
+
+        shopt -s dotglob
+        for f in "${init_dir}"/*; do
+          name="${f##*/}"
+          [ "${name}" = "mysql" ] && continue
+          rm -rf "${datadir:?}/${name}"
+          mv "${f}" "${datadir}/"
+        done
+        shopt -u dotglob
+        mv "${init_dir}/mysql" "${datadir}/mysql"
+        rmdir "${init_dir}"
       else
         echo "Resuming incomplete database initialization..."
       fi
