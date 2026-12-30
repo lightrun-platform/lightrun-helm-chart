@@ -1123,7 +1123,7 @@ deployments:
       # value. An explicit containerSecurityContext.runAsUser or a
       # podSecurityContext.fsGroup other than 1000000 is kept. OpenShift still
       # clears runAsUser and fsGroup.
-      enabled: false
+      enabled: true
       image:
         repository: dhi.io/mysql
         tag: "8.4-debian-fips"
