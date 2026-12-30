@@ -1,3 +1,8 @@
+{{- $trustedProxies := .Values.general.router.trusted_proxies -}}
+{{- /* Missing after `helm upgrade --reuse-values` from an older chart. An empty list is a valid setting, so `default` can't be used */ -}}
+{{- if kindIs "invalid" $trustedProxies -}}
+{{- $trustedProxies = list "0.0.0.0/0" -}}
+{{- end -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -151,11 +156,11 @@ data:
 
         ### Headers
         proxy_set_header Host              $host;
-        proxy_set_header X-Forwarded-For   {{ if has "0.0.0.0/0" .Values.general.router.trusted_proxies }}$xff{{ else }}$remote_addr{{ end }};
+        proxy_set_header X-Forwarded-For   {{ if has "0.0.0.0/0" $trustedProxies }}$xff{{ else }}$remote_addr{{ end }};
         proxy_set_header X-Forwarded-Proto $xf_proto;
         proxy_set_header X-Request-ID      $req_id;
         
-        {{ range .Values.general.router.trusted_proxies -}}
+        {{ range $trustedProxies -}}
         set_real_ip_from {{ . }};
         {{ end -}}
         real_ip_header    X-Forwarded-For;
@@ -305,7 +310,7 @@ data:
           # WebSocket support
           proxy_set_header Upgrade      $http_upgrade;
           proxy_set_header Connection   "upgrade";
-        {{- if not (has "0.0.0.0/0" .Values.general.router.trusted_proxies) }}
+        {{- if not (has "0.0.0.0/0" $trustedProxies) }}
           # Server level proxy_set_header directives are not inherited here
           proxy_set_header X-Forwarded-For $remote_addr;
         {{- end }}
