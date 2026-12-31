@@ -28,7 +28,7 @@
 
 {{ define "lightrun-keycloak.initContainer.wait-for-db" }}
       - name: wait-for-mysql
-        image: {{ .Values.deployments.mysql.image.repository }}:{{ .Values.deployments.mysql.image.tag }}
+        image: {{ include "mysql.imageRepository" . }}:{{ include "mysql.imageTag" . }}
         imagePullPolicy: {{ .Values.deployments.mysql.image.pullPolicy }}
         securityContext: {{- include "mysql.containerSecurityContext" . | indent 12 }}
         resources:
