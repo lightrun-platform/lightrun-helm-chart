@@ -27,6 +27,14 @@
  
 
 
+### Added (1 change)
+
+- [router-trusted-proxies (#424)](https://github.com/lightrun-platform/lightrun-helm-chart/commit/d11114a)
+
+
+  The router accepts X-Forwarded-For only from general.router.trusted_proxies, and sends the verified client address upstream when the list is restricted. The default is unchanged.
+
+
 ### Security (4 changes)
 
 - [bump chart-helper->0.3.0-alpine-3.25.1-r13.lr-0, data-streamer->4.125.0-alpine-3.25.1-r13.lr-0, rabbitmq->4.4.2-alpine.lr-14, redis->7.4.12-alpine-3.25.1-r13.lr-0, router->1.30.9-r0-alpine-3.25.1-r13.lr-0 (#426)](https://github.com/lightrun-platform/lightrun-helm-chart/commit/8574eea)
