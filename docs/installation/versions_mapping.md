@@ -1,6 +1,7 @@
 
 | Chart version | Lightrun version          |
 |---------------|---------------------------|
+| 3.58.7        | 1.99.4-release.caec709669  |
 | 3.58.6        | 1.99.4-release.caec709669  |
 | 3.58.5        | 1.99.4-release.caec709669  |
 | 3.58.4        | 1.99.4-release.caec709669  |
